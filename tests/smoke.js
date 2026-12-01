@@ -628,7 +628,7 @@ const check = (name, ok, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   check('서버실-3D: "전원·냉방 설비" 버튼이 UPS·분전반·항온항습기(3개)를 보여 주고 UPS 설명이 오른쪽에 나옴', fc.fac === 'UPS-A' && fc.n === 3 && fc.tx > 4 && fc.panel.includes('무정전전원장치') && fc.panel.includes('가상'), JSON.stringify(fc));
   await page.click('#glFit'); await flyDone();
   const vr = await page.evaluate(() => document.querySelector('#appVer').textContent);
-  check('화면 위에 버전 표시(v2.16.2)가 있음', vr === 'v2.16.2', vr);
+  check('화면 위에 버전 표시(v2.16.3)가 있음', vr === 'v2.16.3', vr);
   await page.mouse.move(cv.x + 300, cv.y + 300); await page.mouse.down(); await page.mouse.move(cv.x + 420, cv.y + 300, { steps: 5 }); await page.mouse.up();
   const az = await page.evaluate(() => G.cs.az);
   check('서버실-3D: 드래그하면 시점이 회전하고 좌우 70도를 넘지 않음', Math.abs(az) > 5 && Math.abs(az) <= 70, az);
@@ -742,12 +742,15 @@ const check = (name, ok, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   const tgt = await popS.locator('#termTarget').innerText();
   check('서초 랙의 첫 장비를 누르면 그 장비(IDC_S_FR1) 터미널이 열림', /^IDC_S_FR1 · IDC_S_R01/.test(tgt), tgt);
   await popS.close();
-  // 센터 선택은 저장되어 새로고침해도 유지된다
-  await page.click('#centerBar [data-center=G]');
+  // 센터 선택은 저장하지 않는다: 새로고침하거나 다시 열면 항상 전체 센터로 시작 (예전에 저장된 값이 남아 있어도 전체)
+  await page.click('#centerBar [data-center=G]'); await page.waitForTimeout(250);
+  const gOnly = (await page.locator('#centerBar .cbtn.on').getAttribute('data-center')) === 'G' && (await page.locator('.panel:visible').count()) < 15;
+  await page.evaluate(() => localStorage.setItem('center', '"S"'));   // 예전 방식으로 저장돼 있던 값
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(300);
   await goTab('monitor');   // 새로고침한 주소에 #room이 남아 있을 수 있어 관제 화면으로 간다
-  check('센터 선택(구로)이 새로고침 후에도 유지됨', (await page.locator('#centerBar .cbtn.on').getAttribute('data-center')) === 'G' && (await page.locator('.panel:visible').count()) === 2);
+  const aft = { gOnly, on: await page.locator('#centerBar .cbtn.on').getAttribute('data-center'), n: await page.locator('.panel:visible').count(), saved: await page.evaluate(() => localStorage.getItem('center')) };
+  check('센터를 골라도(구로 = 그래프가 줄어듦) 새로고침하면 항상 전체 센터로 시작하고(그래프 15개), 예전에 저장된 서초 값이 남아 있어도 무시함', aft.gOnly && aft.on === 'ALL' && aft.n === 15 && aft.saved === null, JSON.stringify(aft));
   await page.click('#centerBar [data-center=ALL]');
   check('전체를 고르면 그래프 15개가 모두 보임', (await page.locator('.panel:visible').count()) === 15);
 

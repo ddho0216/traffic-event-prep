@@ -130,7 +130,8 @@ const state = { end: NOW_IDX, win: 12, ymode: "cap", cust: "all" };
 // 공통 센터 선택: 관제 그래프·서버실 랙·터미널 장비·설계도가 모두 이 선택에 맞춰 보인다. "ALL" 또는 센터 코드(B/S/G/A).
 // 회선·랙·장비 이름이 모두 IDC_<센터 코드>_... 라서 이름의 두 번째 칸으로 센터를 알 수 있다.
 const codeOf = id => id.split("_")[1];
-const view = { center: ["ALL", ...Object.keys(TOPOLOGY.centers)].includes(store.get("center", "ALL")) ? store.get("center", "ALL") : "ALL" };
+const view = { center: "ALL" };   // 사이트를 열 때는 항상 전체 센터로 시작한다 (센터 선택은 저장하지 않는다. 예전에 저장된 값도 무시)
+try { localStorage.removeItem("center"); } catch (e) { /* 저장소를 못 써도 화면은 동작 */ }
 const FEEDS = Object.fromEntries(TOPOLOGY.links.filter(l => l.feeds).map(l => [l.link, l.feeds]));   // 다른 센터에서 들어오는 회선: 들어가는 센터 관제에서도 보인다
 const inView = id => view.center === "ALL" || codeOf(id) === view.center || FEEDS[id] === view.center;
 const viewLabel = () => view.center === "ALL" ? "전체 센터" : TOPOLOGY.centers[view.center];
@@ -1159,8 +1160,8 @@ function renderCenterBar() {
     `<button class="cbtn${view.center === c ? " on" : ""}" data-center="${c}" title="${c === "ALL" ? "모든 센터" : names[c]}">${c === "ALL" ? "전체" : names[c]}${inRoom ? `<small>${stat(c)}</small>` : ""}</button>`).join("");
   syncHdr();
 }
-function setCenter(code, persist = true) {
-  view.center = code; if (persist) store.set("center", code);
+function setCenter(code) {
+  view.center = code;
   renderCenterBar(); renderAll(); renderServerRoom(); if (typeof render3d === "function") render3d();
 }
 $("#centerBar").addEventListener("click", e => { const b = e.target.closest("[data-center]"); if (b) setCenter(b.dataset.center); });
