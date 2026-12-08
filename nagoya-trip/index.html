@@ -146,9 +146,10 @@ td.x button{min-height:32px;padding:2px 10px;font-size:13px;font-weight:400}
   <h2>내 예약 정보</h2><p class="sub">직접 적어 두세요. 이 기기와 내 계정에만 저장됩니다.</p>
   <div class="row3" style="margin-bottom:28px"><label>가는 편<input id="f1" maxlength="60" placeholder="편명 · 출발 시각"></label><label>오는 편<input id="f2" maxlength="60" placeholder="편명 · 출발 시각"></label><label>숙소<input id="f3" maxlength="80" placeholder="이름 · 주소"></label></div>
   <div class="info">
-    <div><h3>공항 ↔ 나고야역</h3><p>메이테츠 특급 μSKY: 센트레아 ↔ 메이테츠 나고야 <b>약 28~30분</b>, <b>1,340엔</b> (운임 890엔 + μ티켓 450엔, 전석 지정석).</p><p class="src">출처: <a href="https://ekitan.com/ko/article/musky-jikoku-ryoukin">에키탄</a> · 출처마다 요금 차이가 있어 출발 전 메이테츠 공식 사이트 확인 권장</p></div>
+    <div><h3>공항 ↔ 나고야역</h3><p>도착은 <b>T2</b>(제주항공), 출발은 <b>T1</b>(대한항공). 공항역은 T1 쪽 액세스플라자에 있고, T2와는 무료 연결버스로 오갑니다.</p><p>메이테츠 특급 μSKY: 센트레아 ↔ 메이테츠 나고야 <b>약 28~30분</b>, <b>1,340엔</b> (운임 890엔 + μ티켓 450엔, 전석 지정석).</p><p class="src">출처: <a href="https://ekitan.com/ko/article/musky-jikoku-ryoukin">에키탄</a>, <a href="https://www.centrair.jp/access/terminal2/">센트레아 T2 안내</a> · 출처마다 요금 차이가 있어 출발 전 메이테츠 공식 사이트 확인 권장</p></div>
     <div><h3>1월 날씨</h3><p>평균 최고 <span class="big">6~9°C</span> · 최저 <span class="big">0~1°C</span></p><p>패딩·장갑·핫팩 챙기기. 아침저녁은 영하 가능.</p><p class="src">출처: <a href="https://www.weather-atlas.com/en/japan/nagoya-climate">Weather Atlas</a>, <a href="https://www.holiday-weather.com/nagoya/averages/january/">Holiday-Weather</a></p></div>
     <div><h3>나고야 음식</h3><ul><li>히츠마부시 — 장어덮밥, 3가지 방법으로 먹기</li><li>미소카츠 — 된장 소스 돈카츠</li><li>테바사키 — 매콤달콤 닭날개</li><li>키시멘 — 넓적한 우동</li><li>텐무스 — 새우튀김 주먹밥</li><li>오구라 토스트 — 팥 토스트 모닝</li></ul></div>
+    <div><h3>숙소</h3><p>the b nagoya · 나카구 사카에 4-15-23<br>사카에역(메이조·히가시야마선) 13번 출구 도보 약 3분</p><p class="src">출처: <a href="https://en.theb-hotels.com/theb/nagoya">the b 공식</a></p></div>
     <div><h3>긴급 연락</h3><p>경찰 <span class="big">110</span> · 구급/소방 <span class="big">119</span></p><p>여권 분실 시: 경찰서에서 분실 신고 → 주나고야 대한민국 총영사관.</p></div>
     <div><h3>짧은 일본어</h3><ul><li>스미마셍 — 저기요 / 죄송합니다</li><li>코레 쿠다사이 — 이거 주세요</li><li>오카이케 오네가이시마스 — 계산해 주세요</li><li>카도 츠카에마스카 — 카드 되나요?</li><li>~와 도코데스카 — ~는 어디예요?</li></ul></div>
     <div><h3>입국 전</h3><ul><li>Visit Japan Web에 입국·세관 정보 등록 → QR 준비</li><li>일본 전압 100V, 11자형 콘센트 → 돼지코 필요</li><li>면세는 여권 지참</li></ul></div>
@@ -161,12 +162,14 @@ td.x button{min-height:32px;padding:2px 10px;font-size:13px;font-weight:400}
 const DAYS=[{d:"1/19",w:"화",n:"1일차"},{d:"1/20",w:"수",n:"2일차"},{d:"1/21",w:"목",n:"3일차"}];
 const CATS=["식비","교통","쇼핑","숙박","관광","기타"];
 const SAMPLE={plans:[
- [["12:00","센트레아 공항 도착 · 입국","Visit Japan Web QR 준비"],["13:00","μSKY로 메이테츠 나고야역","약 30분, 1,340엔"],["14:30","숙소 체크인 · 짐 맡기기",""],["16:00","오스 상점가 구경","오스칸논역"],["19:00","저녁: 미소카츠",""]],
- [["09:30","나고야성","혼마루 어전도 같이"],["12:00","점심: 히츠마부시",""],["14:00","아츠타 신궁",""],["17:00","사카에 · 오아시스21 · TV탑 야경",""],["19:30","저녁: 테바사키 이자카야",""]],
- [["09:00","모닝: 오구라 토스트",""],["10:00","체크아웃 · 나고야역 쇼핑",""],["12:00","점심: 키시멘",""],["14:00","μSKY로 공항 이동","출국 2시간 전 도착"],["16:00","출국",""]]
+ [["09:30","센트레아 T2 도착 · 입국","7C1273 · Visit Japan Web QR 준비"],["10:30","T2 → 공항역 이동","T1 액세스플라자까지 무료 연결버스"],["10:45","μSKY로 메이테츠 나고야역","약 30분, 1,340엔"],["11:30","점심: 나고야역 키시멘",""],["13:00","사카에로 이동 · 호텔에 짐 맡기기","the b nagoya, 사카에역 13번 출구 도보 3분"],["14:00","오스 상점가 구경","오스칸논역"],["15:30","호텔 체크인",""],["17:00","오아시스21 · TV탑 야경","호텔 바로 근처"],["19:00","저녁: 미소카츠",""]],
+ [["08:30","모닝: 오구라 토스트",""],["09:30","나고야성","혼마루 어전도 같이"],["12:00","점심: 히츠마부시",""],["14:00","아츠타 신궁",""],["17:00","나고야역 쇼핑",""],["19:30","저녁: 테바사키 이자카야","사카에로 돌아와서"]],
+ [["07:00","체크아웃 · 편의점 아침","전날 밤 짐 싸 두기"],["07:30","사카에역 → 나고야역","지하철 히가시야마선"],["08:00","μSKY로 공항","메이테츠 나고야, 약 30분"],["08:40","센트레아 T1 도착 · 체크인","출발 2시간 전 · 공항역에서 바로 T1"],["10:55","KE744 출발","나고야 T1 → 인천 T2"],["13:00","인천 T2 도착",""]]
 ],pack:["여권","항공권(e-티켓)","Visit Japan Web 등록","엔화 현금","트래블 카드","eSIM / 포켓와이파이","돼지코(11자 어댑터)","보조배터리(기내 반입)","충전기 · 케이블","패딩 · 목도리 · 장갑","핫팩","상비약","세면도구","여행자 보험"]};
 let uid=0;const nid=()=>Date.now().toString(36)+(uid++)+Math.random().toString(36).slice(2,6);
 const st={plans:SAMPLE.plans.map(d=>d.map(([t,title,note])=>({id:nid(),t,title,note,done:false}))),exp:[],pack:SAMPLE.pack.map(n=>({id:nid(),n,c:false})),set:{rate:825,f1:"",f2:"",f3:"",sample:true}};
+const NEWP=st.plans,FL={f1:"7C1273 · 1/19 07:30 인천 T1 → 09:30 나고야 T2",f2:"KE744 · 1/21 10:55 나고야 T1 → 13:00 인천 T2",f3:"the b nagoya · 나카구 사카에 4-15-23 · 사카에역 13번 출구 도보 3분"};
+function migrate(){if((st.set.v||1)>=2)return;if(st.set.sample)st.plans=JSON.parse(JSON.stringify(NEWP));for(const f in FL)if(!st.set[f])st.set[f]=FL[f];st.set.v=2;save("plans");save("set")}
 const KEYS=["plans","exp","pack","set"];
 try{for(const k of KEYS){const v=localStorage.getItem("ngo27:"+k);if(v)st[k]=JSON.parse(v)}}catch(e){}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -224,12 +227,12 @@ $("pk").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;e.preven
 $("kf").onsubmit=e=>{e.preventDefault();const n=$("kn").value.trim();if(!n)return;st.pack.push({id:nid(),n,c:false});$("kn").value="";save("pack");rPack()};
 // info fields
 for(const f of ["f1","f2","f3"]){$(f).value=st.set[f]||"";$(f).oninput=()=>{st.set[f]=$(f).value;save("set")}}
-function all(){rPlan();rMoney();rPack();for(const f of ["f1","f2","f3"])if(document.activeElement!==$(f))$(f).value=st.set[f]||""}
+function all(){migrate();rPlan();rMoney();rPack();for(const f of ["f1","f2","f3"])if(document.activeElement!==$(f))$(f).value=st.set[f]||""}
 all();
 // account sync
 (async()=>{try{const c=window.claude;if(!c?.use)return;const [d,u]=await Promise.all([c.use("db"),c.use("user")]);if(!d||!u)return;const id=await u.id();if(!id)return;db=d;col=db.collection("data/users/"+id);
  for(const k of KEYS){col.doc(k).onSnapshot(s=>{if(s.exists){try{const v=JSON.parse(s.data().v);if(JSON.stringify(v)!==JSON.stringify(st[k])){st[k]=v;try{localStorage.setItem("ngo27:"+k,s.data().v)}catch(e){}all()}}catch(e){}}
-   if(!s.metadata?.fromCache&&!ready[k]){ready[k]=true;if(!s.exists){let has=false;try{has=!!localStorage.getItem("ngo27:"+k)}catch(e){}if(has)save(k)}$("sync").textContent="내 계정에 저장됨 · 다른 기기에서도 보입니다"}},()=>{$("sync").textContent="계정 연결 실패 · 이 기기에는 저장됨"})}
+   if(!s.metadata?.fromCache&&!ready[k]){ready[k]=true;if(s.exists&&s.data().v!==JSON.stringify(st[k]))save(k);if(!s.exists){let has=false;try{has=!!localStorage.getItem("ngo27:"+k)}catch(e){}if(has)save(k)}$("sync").textContent="내 계정에 저장됨 · 다른 기기에서도 보입니다"}},()=>{$("sync").textContent="계정 연결 실패 · 이 기기에는 저장됨"})}
 }catch(e){}})();
 }
 </script>
