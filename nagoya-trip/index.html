@@ -4,116 +4,149 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나고야 여행 수첩</title>
-<meta name="claude:search" content="2박 3일 나고야 여행용 수첩 앱. 날짜별 일정을 추가·수정·체크하고, 엔화 지출을 기록해 원화 합계와 분류별 막대로 보며, 준비물을 체크하고, 교통·날씨·음식·긴급번호 정보를 봅니다. 3일 동선 선이 있는 파란 띠 아래 탭으로 나뉜 여행 플래너, 가계부, 체크리스트입니다.">
+<meta name="claude:search" content="친구와 함께 쓰는 2박 3일 여행 수첩 앱. 날짜별 일정, 엔화 지출과 원화 환산, 준비물 체크, 가고 싶은 곳 메모, 공유한 릴스·쇼츠 링크 모음을 함께 편집하고 모두 저장됩니다. 화면 아래에는 늘 엔화 계산기가 붙어 있습니다. 밝은 하늘색 띠 아래 탭으로 나뉜 공유 여행 플래너입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday travel tool, warm and quick to use with one thumb
-   IDEA a neutral pocket travel notebook with no local motifs: solid cover band, ruled pages
-   PICTURE a plain route line of the three days with stops that fill as the trip goes
-   COLOUR white / near-black, cobalt #1f44d6 dominant, sky #dbe4ff support, no regional colours
+/* VOICE everyday shared travel tool, light and calm, quick with one thumb
+   IDEA a neutral pocket travel notebook two friends write in together
+   PICTURE a soft sky band with the three-day route line; a yen converter docked at the bottom
+   COLOUR white / deep ink, pale sky #dcebff band, muted cobalt #3f6cc4 for actions
    TYPE IBM Plex Sans KR 700 display + 400 text
-   LAYOUT red band 30% with title, D-day and skyline; tabs; one calm column ≤760px; phone stacks the same */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#18181b,#f1efe9);--mute:light-dark(#62626b,#a3a29c);--line:light-dark(#e6e3dc,#2c2c30);--card:light-dark(#faf8f4,#1a1a1d);--red:light-dark(#1f44d6,#7c96ff);--gold:light-dark(#1f44d6,#7c96ff);--cu:light-dark(#1f44d6,#7c96ff);--hero:light-dark(#1f44d6,#18245a)}
+   LAYOUT band with title, D-day, route; tabs; one column ≤820px; converter bar fixed at bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13161c);--ink:light-dark(#18202e,#eef1f6);--mute:light-dark(#5d6675,#a2abba);--line:light-dark(#e3e8f0,#2a303b);--card:light-dark(#f6f9fe,#1a1f28);--acc:light-dark(#3f6cc4,#8fb0ff);--onacc:light-dark(#ffffff,#0f1626);--hero:light-dark(#dcebff,#1c2740);--hink:light-dark(#14233f,#eef3ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
-.hero{background:var(--hero);color:#fff;position:relative;overflow:hidden}
-.hin{max-width:820px;margin:0 auto;padding:24px max(16px,4vw) 0;position:relative;z-index:1;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
-h1{font-size:clamp(32px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
-.dates{margin:6px 0 0;opacity:.92}
-.dd{text-align:right}
-.dd b{display:block;font-size:clamp(38px,8vw,60px);line-height:1;font-weight:700;color:#fff;white-space:nowrap}
-.dd span{opacity:.9;font-size:14px}
-.route{max-width:820px;margin:0 auto;padding:22px max(16px,4vw) 26px;position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.route div{position:relative;padding-top:22px;font-size:14px;color:#dbe4ff}
-.route div::before{content:"";position:absolute;top:7px;left:0;right:0;height:2px;background:rgba(255,255,255,.35)}
-.route div:last-child::before{right:auto;width:0}
-.route div::after{content:"";position:absolute;top:0;left:0;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:var(--hero)}
-.route div.past::after{background:#fff}
-.route b{display:block;color:#fff;font-size:16px}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav div{max-width:820px;margin:0 auto;display:flex;padding:0 max(8px,3vw);overflow-x:auto}
-nav a{flex:1 0 auto;text-align:center;padding:14px 12px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;min-height:48px}
-nav a.on{color:var(--red);border-color:var(--red)}
-main{max-width:820px;margin:0 auto;padding:20px max(16px,4vw) 64px}
 [hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:84px}
+.hero{background:var(--hero);color:var(--hink)}
+.hin{max-width:820px;margin:0 auto;padding:24px max(16px,4vw) 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.dates{margin:6px 0 0;opacity:.85}
+.dd{text-align:right}
+.dd b{display:block;font-size:clamp(36px,8vw,56px);line-height:1;font-weight:700;white-space:nowrap}
+.dd span{font-size:14px;opacity:.85;white-space:nowrap}
+.route{max-width:820px;margin:0 auto;padding:22px max(16px,4vw) 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.route div{position:relative;padding-top:22px;font-size:14px;opacity:.9}
+.route div::before{content:"";position:absolute;top:7px;left:0;right:0;height:2px;background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.route div:last-child::before{width:0}
+.route div::after{content:"";position:absolute;top:0;left:0;width:12px;height:12px;border-radius:50%;border:2px solid var(--acc);background:var(--hero)}
+.route div.past::after{background:var(--acc)}
+.route b{display:block;font-size:16px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav div{max-width:820px;margin:0 auto;display:flex;padding:0 max(4px,2vw);overflow-x:auto;scrollbar-width:none}
+nav a{flex:1 0 auto;text-align:center;padding:13px 10px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;min-height:48px;white-space:nowrap}
+nav a.on{color:var(--acc);border-color:var(--acc)}
+main{max-width:820px;margin:0 auto;padding:20px max(16px,4vw) 40px}
 section{display:none}section.on{display:block}
 h2{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
 .sub{color:var(--mute);font-size:14px;margin:0 0 16px}
-.days{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
-.days button{flex:1 1 0;min-width:90px}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer;font-weight:600}
 button:hover{border-color:var(--mute)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.days small{display:block;font-weight:400;font-size:13px;opacity:.8}
-.pri{background:var(--red);color:light-dark(#fff,#0d1330);border-color:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
+.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;width:100%}
 textarea{min-height:64px;resize:vertical}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.days,.chips{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.days button{flex:1 1 0;min-width:90px}
+.days button.on,.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.chips button{min-height:38px;padding:4px 12px;font-weight:400;font-size:15px}
 .tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:58px}
 .tl li{position:relative;padding:4px 0 18px 18px}
-.tl li::before{content:"";position:absolute;left:-8px;top:12px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--red)}
-.tl li.done::before{background:var(--red)}
-.tl li.done .tt{text-decoration:line-through;color:var(--mute)}
+.tl li::before{content:"";position:absolute;left:-8px;top:12px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+.tl li.done::before{background:var(--acc)}
+.tl li.done .tt,.mm.done .tt{text-decoration:line-through;color:var(--mute)}
 .tm{position:absolute;left:-76px;top:6px;width:60px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tt{font-weight:600;font-size:17px}
-.nt{color:var(--mute);font-size:14px;white-space:pre-wrap}
-.ops{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.nt{color:var(--mute);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ops{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
 .ops button{min-height:36px;padding:4px 10px;font-size:14px;font-weight:400}
 .form{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);display:grid;gap:10px;margin-top:8px}
 .row{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:10px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-label{font-size:14px;color:var(--mute);display:grid;gap:4px}
 .empty{color:var(--mute);padding:16px 0}
-.mark{font-size:13px;color:var(--mute);margin:0 0 12px}
+.hint{font-size:14px;color:var(--acc);font-weight:600;min-height:1.4em}
 .tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 18px}
 .tot div{border-top:3px solid var(--ink);padding-top:8px}
-.tot b{display:block;font-size:clamp(19px,5vw,34px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot b{display:block;font-size:clamp(19px,5vw,32px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tot span{font-size:14px;color:var(--mute)}
 .bars{display:grid;gap:8px;margin:4px 0 22px}
 .bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
-.bar i{display:block;height:14px;border-radius:3px;background:var(--red)}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--acc)}
 .bar em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.x button{min-height:32px;padding:2px 10px;font-size:13px;font-weight:400}
+.who{font-size:13px;color:var(--mute)}
 .pk{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:0 18px}
 .pk label{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
-.pk input{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none}
+.pk input,.mm input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
 .pk .x{margin-left:auto;border:0;background:none;color:var(--mute);min-height:32px;padding:0 6px;font-weight:400}
 .prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 16px}
-.prog i{display:block;height:100%;background:var(--cu)}
+.prog i{display:block;height:100%;background:var(--acc)}
+.inl{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.inl label{flex:1 1 9em}
+.mlist{list-style:none;margin:0 0 18px;padding:0}
+.mm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mm input{margin-top:3px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--hero);color:var(--hink);margin-right:6px;vertical-align:2px;white-space:nowrap}
+.mm a,.info a{color:var(--acc)}
+.reels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+.rc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.th{display:block;aspect-ratio:3/4;position:relative;text-decoration:none;color:#fff;overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;font-weight:700;font-size:18px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.ph i{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center}
+.ph i::after{content:"";border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.th .ph.img{inset:auto 0 0 auto;padding:10px}
+.th .ph.img i{width:40px;height:40px}
+.p-ig{background:linear-gradient(160deg,#e98aa3,#efb27a)}
+.p-yt{background:linear-gradient(160deg,#e07a7a,#dfa08f)}
+.p-tt{background:linear-gradient(160deg,#4fb3b8,#7b97dd)}
+.p-etc{background:linear-gradient(160deg,#8ea7d2,#aebde0)}
+.rb{padding:10px;display:grid;gap:4px;font-size:14px}
+.rb .tt{font-size:15px;overflow-wrap:anywhere}
+.rb .ops button{min-height:34px;padding:2px 8px;font-size:13px}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:22px 28px}
-.info h3{font-size:17px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--gold)}
+.info h3{font-size:17px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--acc)}
 .info p,.info ul{margin:0 0 6px;font-size:15px}
 .info ul{padding-left:18px}
 .src{font-size:13px;color:var(--mute)}
 .src a{color:inherit}
 .big{font-size:26px;font-weight:700;white-space:nowrap}
-.inl{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
-.inl label{flex:1 1 9em}
-.sync{font-size:13px;color:var(--mute);text-align:center;padding:8px 16px 24px}
-@media(max-width:600px){.tl{margin-left:52px}.tm{left:-70px;width:54px}.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3 label:last-child{grid-column:1/-1}table{font-size:14px}th,td{padding:7px 3px}}
+.sync{font-size:13px;color:var(--mute);text-align:center;padding:8px 16px 16px}
+.cv{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(20,35,63,.08);padding:8px max(12px,4vw) calc(8px + env(safe-area-inset-bottom,0px))}
+.cvi{max-width:820px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.cvin{display:flex;align-items:center;gap:6px;flex:0 1 10em;color:var(--ink);font-weight:700;font-size:18px}
+.cvin input{font-size:18px;font-weight:600}
+.cvo{flex:1 1 auto;font-size:clamp(18px,4.6vw,24px);font-weight:700;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvo small{display:block;font-size:13px;color:var(--mute);font-weight:400;white-space:normal;line-height:1.3}
+.cvt{max-width:820px;margin:8px auto 2px;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:6px}
+.cvt button{min-height:40px;font-weight:400;font-size:14px;display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums}
+.cvt b{white-space:nowrap}
+@media(max-width:600px){.tl{margin-left:52px}.tm{left:-70px;width:54px}.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3>:last-child{grid-column:1/-1}.row2{grid-template-columns:minmax(0,1fr)}table{font-size:14px}th,td{padding:7px 3px}nav a{padding:13px 8px}.dd{text-align:left}}
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="hin">
     <div><h1>나고야 여행 수첩</h1><p class="dates">2027년 1월 19일(화) – 21일(목) · 2박 3일</p></div>
-    <div class="dd"><b id="dday">D-</b><span id="ddsub">출발까지</span></div>
+    <div class="dd"><b id="dday">D-</b><span id="rateTop">¥100 = 825원</span></div>
   </div>
   <div class="route" id="route"></div>
 </header>
-<nav><div><a href="#plan" data-t="plan">일정</a><a href="#money" data-t="money">지출</a><a href="#pack" data-t="pack">준비물</a><a href="#info" data-t="info">정보</a></div></nav>
+<nav><div><a href="#plan" data-t="plan">일정</a><a href="#money" data-t="money">지출</a><a href="#pack" data-t="pack">준비물</a><a href="#memo" data-t="memo">메모</a><a href="#reels" data-t="reels">릴스</a><a href="#info" data-t="info">정보</a></div></nav>
 <main>
+<p class="sync" id="ro" hidden>보기 전용입니다. 함께 고치려면 만든 사람에게 편집 권한을 요청하세요.</p>
 <section id="s-plan">
   <div class="days" id="days"></div>
-  <p class="mark" id="smark">처음 들어 있는 일정은 예시입니다. 수정·삭제해서 쓰세요.</p>
   <ul class="tl" id="tl"></ul>
   <button id="addBtn" class="pri">+ 일정 추가</button>
   <form class="form" id="pf" hidden>
@@ -123,15 +156,16 @@ td.x button{min-height:32px;padding:2px 10px;font-size:13px;font-weight:400}
   </form>
 </section>
 <section id="s-money">
-  <h2>지출</h2><p class="sub">엔화로 적으면 원화로 바꿔 더합니다.</p>
+  <h2>지출</h2><p class="sub">엔화로 적으면 원화로 바꿔 더합니다. 둘이 쓴 것이 모두 모입니다.</p>
   <div class="tot"><div><b id="ty">¥0</b><span>엔화 합계</span></div><div><b id="tk">0원</b><span>원화 환산</span></div><div><b id="tc">0건</b><span>기록</span></div></div>
   <div class="bars" id="bars"></div>
   <form class="form" id="ef">
     <div class="row3"><label>금액(엔)<input id="ey" type="number" inputmode="numeric" min="1" step="1" required placeholder="1200"></label><label>분류<select id="ec"></select></label><label>날짜<select id="ed"><option value="0">1/19 화</option><option value="1">1/20 수</option><option value="2">1/21 목</option></select></label></div>
+    <div class="hint" id="eyk"></div>
     <label>내용<input id="em" maxlength="60" placeholder="예: 히츠마부시 점심"></label>
     <div class="ops"><button class="pri" type="submit">기록</button></div>
   </form>
-  <div class="inl" style="margin-top:18px"><label>환율 (100엔당 원)<input id="rate" type="number" inputmode="decimal" min="1" step="0.01"></label></div>
+  <div class="inl" style="margin-top:18px"><label>환율 (100엔당 원, 둘이 같이 씀)<input id="rate" type="number" inputmode="decimal" min="1" step="0.01"></label></div>
   <p class="src">기본값 825원은 2026년 12월 초 시세(100엔당 약 824~829원)입니다. 환전한 실제 환율로 바꾸세요. 출처: <a href="https://news.bizwatch.co.kr/article/finance/2026/12/02/0028">비즈워치</a></p>
   <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>날짜</th><th>내용</th><th style="text-align:right">엔</th><th style="text-align:right">원</th><th></th></tr></thead><tbody id="el"></tbody></table></div>
   <p class="empty" id="ee">아직 기록이 없습니다.</p>
@@ -142,11 +176,34 @@ td.x button{min-height:32px;padding:2px 10px;font-size:13px;font-weight:400}
   <ul class="pk" id="pk"></ul>
   <form class="inl" id="kf"><label>항목 추가<input id="kn" maxlength="40" placeholder="예: 우산"></label><button class="pri" type="submit">추가</button></form>
 </section>
+<section id="s-memo">
+  <h2>메모</h2><p class="sub">가야 할 곳, 궁금한 곳, 먹고 싶은 것을 둘이 같이 적어요.</p>
+  <div class="chips" id="mf"></div>
+  <ul class="mlist" id="ml"></ul>
+  <form class="form" id="mform">
+    <div class="row2"><label>장소·내용<input id="mn" required maxlength="80" placeholder="예: 노리타케의 숲"></label><label>분류<select id="mk"></select></label></div>
+    <label>메모<textarea id="mt" maxlength="400" placeholder="왜 가고 싶은지, 영업시간, 위치"></textarea></label>
+    <label>링크 (선택)<input id="mu" type="url" inputmode="url" maxlength="400" placeholder="https://"></label>
+    <div class="ops"><button class="pri" type="submit">메모 추가</button></div>
+  </form>
+</section>
+<section id="s-reels">
+  <h2>릴스 · 쇼츠</h2><p class="sub">링크를 붙여 넣으면 카드로 모입니다. 카드를 누르면 바로 열려요.</p>
+  <form class="form" id="rform">
+    <label>링크<input id="ru" type="url" inputmode="url" required maxlength="500" placeholder="https://www.instagram.com/reel/…"></label>
+    <label>한 줄 설명 (선택)<input id="rt" maxlength="60" placeholder="예: 사카에 디저트 맛집"></label>
+    <div class="ops"><button class="pri" type="submit">추가</button></div>
+  </form>
+  <div class="chips" id="rf" style="margin-top:16px"></div>
+  <div class="reels" id="rl"></div>
+  <p class="empty" id="re">아직 공유한 링크가 없습니다.</p>
+  <input type="file" id="rimg" accept="image/png,image/jpeg,image/webp" hidden>
+</section>
 <section id="s-info">
-  <h2>내 예약 정보</h2><p class="sub">직접 적어 두세요. 이 기기와 내 계정에만 저장됩니다.</p>
-  <div class="row3" style="margin-bottom:28px"><label>가는 편<input id="f1" maxlength="60" placeholder="편명 · 출발 시각"></label><label>오는 편<input id="f2" maxlength="60" placeholder="편명 · 출발 시각"></label><label>숙소<input id="f3" maxlength="80" placeholder="이름 · 주소"></label></div>
+  <h2>예약 정보</h2><p class="sub">둘이 같이 봅니다.</p>
+  <div class="row3" style="margin-bottom:28px"><label>가는 편<input id="f1" maxlength="80"></label><label>오는 편<input id="f2" maxlength="80"></label><label>숙소<input id="f3" maxlength="100"></label></div>
   <div class="info">
-    <div><h3>공항 ↔ 나고야역</h3><p>도착은 <b>T2</b>(제주항공), 출발은 <b>T1</b>(대한항공). 공항역은 T1 쪽 액세스플라자에 있고, T2와는 무료 연결버스로 오갑니다.</p><p>메이테츠 특급 μSKY: 센트레아 ↔ 메이테츠 나고야 <b>약 28~30분</b>, <b>1,340엔</b> (운임 890엔 + μ티켓 450엔, 전석 지정석).</p><p class="src">출처: <a href="https://ekitan.com/ko/article/musky-jikoku-ryoukin">에키탄</a>, <a href="https://www.centrair.jp/access/terminal2/">센트레아 T2 안내</a> · 출처마다 요금 차이가 있어 출발 전 메이테츠 공식 사이트 확인 권장</p></div>
+    <div><h3>공항 ↔ 나고야역</h3><p>도착은 <b>T2</b>(제주항공), 출발은 <b>T1</b>(대한항공). 공항역은 T1 쪽 액세스플라자에 있고, T2와는 무료 연결버스로 오갑니다.</p><p>메이테츠 특급 μSKY: 센트레아 ↔ 메이테츠 나고야 <b>약 28~30분</b>, <b>1,340엔</b> (운임 890엔 + μ티켓 450엔, 전석 지정석).</p><p class="src">출처: <a href="https://ekitan.com/ko/article/musky-jikoku-ryoukin">에키탄</a>, <a href="https://www.centrair.jp/access/terminal2/">센트레아 T2 안내</a> · 요금은 출발 전 공식 사이트 확인 권장</p></div>
     <div><h3>1월 날씨</h3><p>평균 최고 <span class="big">6~9°C</span> · 최저 <span class="big">0~1°C</span></p><p>패딩·장갑·핫팩 챙기기. 아침저녁은 영하 가능.</p><p class="src">출처: <a href="https://www.weather-atlas.com/en/japan/nagoya-climate">Weather Atlas</a>, <a href="https://www.holiday-weather.com/nagoya/averages/january/">Holiday-Weather</a></p></div>
     <div><h3>나고야 음식</h3><ul><li>히츠마부시 — 장어덮밥, 3가지 방법으로 먹기</li><li>미소카츠 — 된장 소스 돈카츠</li><li>테바사키 — 매콤달콤 닭날개</li><li>키시멘 — 넓적한 우동</li><li>텐무스 — 새우튀김 주먹밥</li><li>오구라 토스트 — 팥 토스트 모닝</li></ul></div>
     <div><h3>숙소</h3><p>the b nagoya · 나카구 사카에 4-15-23<br>사카에역(메이조·히가시야마선) 13번 출구 도보 약 3분</p><p class="src">출처: <a href="https://en.theb-hotels.com/theb/nagoya">the b 공식</a></p></div>
@@ -155,85 +212,132 @@ td.x button{min-height:32px;padding:2px 10px;font-size:13px;font-weight:400}
     <div><h3>입국 전</h3><ul><li>Visit Japan Web에 입국·세관 정보 등록 → QR 준비</li><li>일본 전압 100V, 11자형 콘센트 → 돼지코 필요</li><li>면세는 여권 지참</li></ul></div>
   </div>
 </section>
+<p class="sync" id="sync">불러오는 중…</p>
 </main>
-<p class="sync" id="sync">이 기기에 저장 중</p>
+<div class="cv">
+  <div class="cvt" id="cvt" hidden></div>
+  <div class="cvi"><label class="cvin" for="cvy">¥<input id="cvy" type="number" inputmode="decimal" min="0" placeholder="1000" aria-label="엔화 금액"></label><div class="cvo" id="cvo">0원</div><button id="cvb" aria-expanded="false">표</button></div>
+</div>
 <script>
 {
 const DAYS=[{d:"1/19",w:"화",n:"1일차"},{d:"1/20",w:"수",n:"2일차"},{d:"1/21",w:"목",n:"3일차"}];
 const CATS=["식비","교통","쇼핑","숙박","관광","기타"];
-const SAMPLE={plans:[
- [["09:30","센트레아 T2 도착 · 입국","7C1273 · Visit Japan Web QR 준비"],["10:30","T2 → 공항역 이동","T1 액세스플라자까지 무료 연결버스"],["10:45","μSKY로 메이테츠 나고야역","약 30분, 1,340엔"],["11:30","점심: 나고야역 키시멘",""],["13:00","사카에로 이동 · 호텔에 짐 맡기기","the b nagoya, 사카에역 13번 출구 도보 3분"],["14:00","오스 상점가 구경","오스칸논역"],["15:30","호텔 체크인",""],["17:00","오아시스21 · TV탑 야경","호텔 바로 근처"],["19:00","저녁: 미소카츠",""]],
- [["08:30","모닝: 오구라 토스트",""],["09:30","나고야성","혼마루 어전도 같이"],["12:00","점심: 히츠마부시",""],["14:00","아츠타 신궁",""],["17:00","나고야역 쇼핑",""],["19:30","저녁: 테바사키 이자카야","사카에로 돌아와서"]],
- [["07:00","체크아웃 · 편의점 아침","전날 밤 짐 싸 두기"],["07:30","사카에역 → 나고야역","지하철 히가시야마선"],["08:00","μSKY로 공항","메이테츠 나고야, 약 30분"],["08:40","센트레아 T1 도착 · 체크인","출발 2시간 전 · 공항역에서 바로 T1"],["10:55","KE744 출발","나고야 T1 → 인천 T2"],["13:00","인천 T2 도착",""]]
-],pack:["여권","항공권(e-티켓)","Visit Japan Web 등록","엔화 현금","트래블 카드","eSIM / 포켓와이파이","돼지코(11자 어댑터)","보조배터리(기내 반입)","충전기 · 케이블","패딩 · 목도리 · 장갑","핫팩","상비약","세면도구","여행자 보험"]};
-let uid=0;const nid=()=>Date.now().toString(36)+(uid++)+Math.random().toString(36).slice(2,6);
-const st={plans:SAMPLE.plans.map(d=>d.map(([t,title,note])=>({id:nid(),t,title,note,done:false}))),exp:[],pack:SAMPLE.pack.map(n=>({id:nid(),n,c:false})),set:{rate:825,f1:"",f2:"",f3:"",sample:true}};
-const NEWP=st.plans,FL={f1:"7C1273 · 1/19 07:30 인천 T1 → 09:30 나고야 T2",f2:"KE744 · 1/21 10:55 나고야 T1 → 13:00 인천 T2",f3:"the b nagoya · 나카구 사카에 4-15-23 · 사카에역 13번 출구 도보 3분"};
-function migrate(){if((st.set.v||1)>=2)return;if(st.set.sample)st.plans=JSON.parse(JSON.stringify(NEWP));for(const f in FL)if(!st.set[f])st.set[f]=FL[f];st.set.v=2;save("plans");save("set")}
-const KEYS=["plans","exp","pack","set"];
-try{for(const k of KEYS){const v=localStorage.getItem("ngo27:"+k);if(v)st[k]=JSON.parse(v)}}catch(e){}
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MK=["꼭 갈 곳","가고 싶은 곳","맛집","쇼핑","기타"];
+const COLS=["plans","exp","pack","memo","reels"];
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Math.round(n).toLocaleString("ko-KR");
-let db=null,col=null,ready={},timers={};
-function save(k){try{localStorage.setItem("ngo27:"+k,JSON.stringify(st[k]))}catch(e){}
- if(col&&ready[k]){clearTimeout(timers[k]);timers[k]=setTimeout(()=>{col.doc(k).set({v:JSON.stringify(st[k])}).then(()=>{$("sync").textContent="내 계정에 저장됨 · 다른 기기에서도 보입니다"}).catch(()=>{$("sync").textContent="계정 저장 실패 · 이 기기에는 저장됨"})},400)}}
-// date
-const today=new Date();const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate());const start=new Date(2027,0,19);
-const diff=Math.round((start-t0)/864e5);
+let uid=0;const nid=()=>Date.now().toString(36)+(uid++)+Math.random().toString(36).slice(2,6);
+const okUrl=u=>/^https:\/\/[^\s]+$/i.test(String(u||""));
+let S={plans:{},exp:{},pack:{},memo:{},reels:{}},set={rate:825,f1:"",f2:"",f3:""};
+try{const c=JSON.parse(localStorage.getItem("ngo27sh")||"null");if(c){S=Object.assign(S,c.S);set=Object.assign(set,c.set)}}catch(e){}
+const cache=()=>{try{localStorage.setItem("ngo27sh",JSON.stringify({S,set}))}catch(e){}};
+let db=null,U=null,AS=null,me="",names={},mode="local";
+const R=()=>(+set.rate||0)/100;
+const status=t=>{$("sync").textContent=t};
+const fail=()=>status("저장하지 못했습니다. 편집 권한이 있는지 확인해 주세요.");
+function put(c,o){S[c][o.id]=o;cache();draw(c);if(db)db.collection(c).doc(o.id).set(o).catch(fail)}
+function del(c,id){delete S[c][id];cache();draw(c);if(db)db.collection(c).doc(id).delete().catch(fail)}
+let stt;function saveSet(){cache();clearTimeout(stt);stt=setTimeout(()=>{if(db)db.doc("meta/settings").set(set).catch(fail)},500)}
+const list=c=>Object.values(S[c]);
+const who=id=>!id?"":id===me?"나":(names[id]||"친구");
+function needNames(){if(!U)return;const ids=[...new Set(COLS.flatMap(c=>list(c).map(x=>x.by)))].filter(i=>i&&i!==me&&!(i in names));if(!ids.length)return;ids.forEach(i=>names[i]="");U.profiles(ids).then(ps=>{ids.forEach(i=>names[i]=ps?.[i]?.name||"");drawAll()}).catch(()=>{})}
+// dday + route
+const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),diff=Math.round((new Date(2027,0,19)-t0)/864e5);
 let cur=0;
-if(diff>0){$("dday").textContent="D-"+diff}else if(diff>-3){$("dday").textContent=(1-diff)+"일차";$("ddsub").textContent="여행 중";cur=-diff}else{$("dday").textContent="다녀옴";$("ddsub").textContent="즐거운 여행이었길"}
+$("dday").textContent=diff>0?"D-"+diff:diff>-3?(1-diff)+"일차":"다녀옴";if(diff<=0&&diff>-3)cur=-diff;
 $("route").innerHTML=DAYS.map((d,i)=>`<div class="${diff<=-i?"past":""}"><b>${d.n}</b>${d.d} ${d.w}</div>`).join("");
 // tabs
-function route(){const t=(location.hash||"#plan").slice(1);const ok=["plan","money","pack","info"].includes(t)?t:"plan";document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+ok));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.t===ok))}
+const TABS=["plan","money","pack","memo","reels","info"];
+function route(){const t=(location.hash||"#plan").slice(1),ok=TABS.includes(t)?t:"plan";document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+ok));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.t===ok))}
 addEventListener("hashchange",route);route();
+const sure=b=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="정말 삭제?";return false};
 // plan
 let editing=null;
 function rPlan(){
  $("days").innerHTML=DAYS.map((d,i)=>`<button class="${i===cur?"on":""}" data-d="${i}">${d.n}<small>${d.d} ${d.w}</small></button>`).join("");
- const list=[...st.plans[cur]].sort((a,b)=>a.t.localeCompare(b.t));
- $("smark").hidden=!st.set.sample;
- $("tl").innerHTML=list.length?list.map(p=>`<li class="${p.done?"done":""}"><span class="tm">${esc(p.t)}</span><div class="tt">${esc(p.title)}</div>${p.note?`<div class="nt">${esc(p.note)}</div>`:""}<div class="ops"><button data-a="done" data-id="${esc(p.id)}">${p.done?"되돌리기":"완료"}</button><button data-a="edit" data-id="${esc(p.id)}">수정</button><button data-a="del" data-id="${esc(p.id)}">삭제</button></div></li>`).join(""):`<li class="empty">이 날 일정이 비어 있습니다.</li>`;
-}
-function touchPlans(){st.set.sample=false;save("set");save("plans");rPlan()}
+ const L=list("plans").filter(p=>+p.d===cur).sort((a,b)=>String(a.t).localeCompare(String(b.t)));
+ $("tl").innerHTML=L.length?L.map(p=>`<li class="${p.done?"done":""}"><span class="tm">${esc(p.t)}</span><div class="tt">${esc(p.title)}</div>${p.note?`<div class="nt">${esc(p.note)}</div>`:""}<div class="ops"><button data-a="done" data-id="${esc(p.id)}">${p.done?"되돌리기":"완료"}</button><button data-a="edit" data-id="${esc(p.id)}">수정</button><button data-a="del" data-id="${esc(p.id)}">삭제</button></div></li>`).join(""):`<li class="empty">이 날 일정이 비어 있습니다.</li>`}
 $("days").onclick=e=>{const b=e.target.closest("button");if(!b)return;cur=+b.dataset.d;closeForm();rPlan()};
-$("tl").onclick=e=>{const b=e.target.closest("button");if(!b)return;const arr=st.plans[cur],p=arr.find(x=>x.id===b.dataset.id);if(!p)return;
- if(b.dataset.a==="done"){p.done=!p.done;save("plans");rPlan()}
- else if(b.dataset.a==="del"){if(b.dataset.sure){arr.splice(arr.indexOf(p),1);touchPlans()}else{b.dataset.sure=1;b.textContent="정말 삭제?"}}
+$("tl").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=S.plans[b.dataset.id];if(!p)return;
+ if(b.dataset.a==="done")put("plans",{...p,done:!p.done});
+ else if(b.dataset.a==="del"){if(sure(b))del("plans",p.id)}
  else{editing=p.id;$("pt").value=p.t;$("pn").value=p.title;$("pm").value=p.note||"";$("pf").hidden=false;$("addBtn").hidden=true;$("pn").focus()}};
 function closeForm(){editing=null;$("pf").reset();$("pf").hidden=true;$("addBtn").hidden=false}
 $("addBtn").onclick=()=>{editing=null;$("pf").hidden=false;$("addBtn").hidden=true;$("pt").focus()};
 $("pc").onclick=closeForm;
 $("pf").onsubmit=e=>{e.preventDefault();const v={t:$("pt").value,title:$("pn").value.trim(),note:$("pm").value.trim()};if(!v.t||!v.title)return;
- if(editing){Object.assign(st.plans[cur].find(x=>x.id===editing)||{},v)}else st.plans[cur].push({id:nid(),done:false,...v});closeForm();touchPlans()};
+ const old=editing&&S.plans[editing];put("plans",old?{...old,...v}:{id:nid(),d:cur,done:false,by:me,ts:Date.now(),...v});closeForm()};
 // money
-$("ec").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
-function rMoney(){const r=(+st.set.rate||0)/100;const E=st.exp;const sum=E.reduce((a,x)=>a+x.y,0);
- if(document.activeElement!==$("rate"))$("rate").value=st.set.rate;$("ty").textContent="¥"+fmt(sum);$("tk").textContent=fmt(sum*r)+"원";$("tc").textContent=E.length+"건";
- const by=CATS.map(c=>[c,E.filter(x=>x.c===c).reduce((a,x)=>a+x.y,0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);const mx=by[0]?.[1]||1;
+$("ec").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");$("ed").value=String(cur);
+function rMoney(){const r=R(),E=list("exp"),sum=E.reduce((a,x)=>a+(+x.y||0),0);
+ if(document.activeElement!==$("rate"))$("rate").value=set.rate;
+ $("ty").textContent="¥"+fmt(sum);$("tk").textContent=fmt(sum*r)+"원";$("tc").textContent=E.length+"건";
+ const by=CATS.map(c=>[c,E.filter(x=>x.c===c).reduce((a,x)=>a+(+x.y||0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=by[0]?.[1]||1;
  $("bars").innerHTML=by.map(([c,v])=>`<div class="bar"><span>${c}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><em>¥${fmt(v)} · ${fmt(v*r)}원</em></div>`).join("");
- const rows=[...E].sort((a,b)=>a.d-b.d||b.ts-a.ts);
- $("el").innerHTML=rows.map(x=>`<tr><td>${DAYS[x.d]?.d||""}</td><td>${esc(x.m||x.c)}<br><span class="src">${esc(x.c)}</span></td><td class="n">¥${fmt(x.y)}</td><td class="n">${fmt(x.y*r)}</td><td class="x"><button data-id="${esc(x.id)}">삭제</button></td></tr>`).join("");
- $("ee").hidden=E.length>0}
-$("ed").value=String(cur);
-$("ef").onsubmit=e=>{e.preventDefault();const y=Math.round(+$("ey").value);if(!(y>0))return;st.exp.push({id:nid(),y,c:$("ec").value,d:+$("ed").value,m:$("em").value.trim(),ts:Date.now()});$("ey").value="";$("em").value="";save("exp");rMoney();$("ey").focus()};
-$("el").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="확인";return}st.exp=st.exp.filter(x=>x.id!==b.dataset.id);save("exp");rMoney()};
-$("rate").oninput=()=>{const v=+$("rate").value;if(v>0){st.set.rate=v;save("set");rMoney()}};
+ $("el").innerHTML=E.sort((a,b)=>a.d-b.d||b.ts-a.ts).map(x=>`<tr><td>${esc(DAYS[x.d]?.d)}</td><td>${esc(x.m||x.c)}<br><span class="who">${esc(x.c)}${x.by?" · "+esc(who(x.by)):""}</span></td><td class="n">¥${fmt(x.y)}</td><td class="n">${fmt(x.y*r)}</td><td class="x"><button data-id="${esc(x.id)}">삭제</button></td></tr>`).join("");
+ $("ee").hidden=E.length>0;$("rateTop").textContent="¥100 = "+fmt(set.rate)+"원";cvDraw()}
+$("ey").oninput=()=>{const y=+$("ey").value;$("eyk").textContent=y>0?"≈ "+fmt(y*R())+"원":""};
+$("ef").onsubmit=e=>{e.preventDefault();const y=Math.round(+$("ey").value);if(!(y>0))return;put("exp",{id:nid(),y,c:$("ec").value,d:+$("ed").value,m:$("em").value.trim(),by:me,ts:Date.now()});$("ey").value="";$("em").value="";$("eyk").textContent="";$("ey").focus()};
+$("el").onclick=e=>{const b=e.target.closest("button");if(b&&sure(b))del("exp",b.dataset.id)};
+$("rate").oninput=()=>{const v=+$("rate").value;if(v>0){set.rate=v;saveSet();rMoney()}};
+// converter
+const QUICK=[100,300,500,1000,1500,2000,3000,5000,10000,20000];
+function cvDraw(){const y=+$("cvy").value;$("cvo").innerHTML=y>0?`${fmt(y*R())}원`:`<small>엔화를 넣으면 바로 원화로 · ¥1,000 = ${fmt(1000*R())}원</small>`;
+ $("cvt").innerHTML=QUICK.map(q=>`<button data-q="${q}"><span>¥${q.toLocaleString("ko-KR")}</span><b>${fmt(q*R())}원</b></button>`).join("")}
+$("cvy").oninput=cvDraw;
+$("cvb").onclick=()=>{const h=!$("cvt").hidden;$("cvt").hidden=h;$("cvb").setAttribute("aria-expanded",String(!h));$("cvb").textContent=h?"표":"닫기"};
+$("cvt").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("cvy").value=b.dataset.q;cvDraw()};
 // pack
-function rPack(){const P=st.pack,n=P.filter(x=>x.c).length;$("pkc").textContent=`${P.length}개 중 ${n}개 챙김`;$("pkb").style.width=(P.length?n/P.length*100:0)+"%";
+function rPack(){const P=list("pack").sort((a,b)=>(a.ts||0)-(b.ts||0)),n=P.filter(x=>x.c).length;$("pkc").textContent=`${P.length}개 중 ${n}개 챙김`;$("pkb").style.width=(P.length?n/P.length*100:0)+"%";
  $("pk").innerHTML=P.map(x=>`<li><label><input type="checkbox" data-id="${esc(x.id)}" ${x.c?"checked":""}>${esc(x.n)}<button class="x" data-del="${esc(x.id)}" aria-label="삭제">×</button></label></li>`).join("")}
-$("pk").onchange=e=>{const x=st.pack.find(p=>p.id===e.target.dataset.id);if(x){x.c=e.target.checked;save("pack");rPack()}};
-$("pk").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;e.preventDefault();st.pack=st.pack.filter(p=>p.id!==b.dataset.del);save("pack");rPack()};
-$("kf").onsubmit=e=>{e.preventDefault();const n=$("kn").value.trim();if(!n)return;st.pack.push({id:nid(),n,c:false});$("kn").value="";save("pack");rPack()};
-// info fields
-for(const f of ["f1","f2","f3"]){$(f).value=st.set[f]||"";$(f).oninput=()=>{st.set[f]=$(f).value;save("set")}}
-function all(){migrate();rPlan();rMoney();rPack();for(const f of ["f1","f2","f3"])if(document.activeElement!==$(f))$(f).value=st.set[f]||""}
-all();
-// account sync
-(async()=>{try{const c=window.claude;if(!c?.use)return;const [d,u]=await Promise.all([c.use("db"),c.use("user")]);if(!d||!u)return;const id=await u.id();if(!id)return;db=d;col=db.collection("data/users/"+id);
- for(const k of KEYS){col.doc(k).onSnapshot(s=>{if(s.exists){try{const v=JSON.parse(s.data().v);if(JSON.stringify(v)!==JSON.stringify(st[k])){st[k]=v;try{localStorage.setItem("ngo27:"+k,s.data().v)}catch(e){}all()}}catch(e){}}
-   if(!s.metadata?.fromCache&&!ready[k]){ready[k]=true;if(s.exists&&s.data().v!==JSON.stringify(st[k]))save(k);if(!s.exists){let has=false;try{has=!!localStorage.getItem("ngo27:"+k)}catch(e){}if(has)save(k)}$("sync").textContent="내 계정에 저장됨 · 다른 기기에서도 보입니다"}},()=>{$("sync").textContent="계정 연결 실패 · 이 기기에는 저장됨"})}
-}catch(e){}})();
+$("pk").onchange=e=>{const x=S.pack[e.target.dataset.id];if(x)put("pack",{...x,c:e.target.checked})};
+$("pk").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;e.preventDefault();if(b.dataset.sure)del("pack",b.dataset.del);else{b.dataset.sure=1;b.textContent="삭제?"}};
+$("kf").onsubmit=e=>{e.preventDefault();const n=$("kn").value.trim();if(!n)return;put("pack",{id:nid(),n,c:false,by:me,ts:Date.now()});$("kn").value=""};
+// memo
+let mf="전체";$("mk").innerHTML=MK.map(k=>`<option>${k}</option>`).join("");
+function rMemo(){const M=list("memo");$("mf").innerHTML=["전체",...MK].map(k=>`<button class="${k===mf?"on":""}" data-k="${k}">${k} ${k==="전체"?M.length:M.filter(x=>x.k===k).length}</button>`).join("");
+ const L=M.filter(x=>mf==="전체"||x.k===mf).sort((a,b)=>(!!a.done-!!b.done)||MK.indexOf(a.k)-MK.indexOf(b.k)||b.ts-a.ts);
+ $("ml").innerHTML=L.length?L.map(x=>`<li class="mm ${x.done?"done":""}"><input type="checkbox" data-id="${esc(x.id)}" ${x.done?"checked":""} aria-label="다녀옴"><div><div class="tt"><span class="tag">${esc(x.k)}</span>${esc(x.n)}</div>${x.note?`<div class="nt">${esc(x.note)}</div>`:""}${okUrl(x.link)?`<div class="nt"><a href="${esc(x.link)}" target="_blank" rel="noopener">링크 열기</a></div>`:""}<div class="ops"><span class="who">${esc(who(x.by))}</span><button data-del="${esc(x.id)}">삭제</button></div></div></li>`).join(""):`<li class="empty">아직 메모가 없습니다.</li>`}
+$("mf").onclick=e=>{const b=e.target.closest("button");if(b){mf=b.dataset.k;rMemo()}};
+$("ml").onchange=e=>{const x=S.memo[e.target.dataset.id];if(x)put("memo",{...x,done:e.target.checked})};
+$("ml").onclick=e=>{const b=e.target.closest("[data-del]");if(b&&sure(b))del("memo",b.dataset.del)};
+$("mform").onsubmit=e=>{e.preventDefault();const n=$("mn").value.trim(),link=$("mu").value.trim();if(!n)return;if(link&&!okUrl(link)){$("mu").setCustomValidity("https:// 로 시작하는 링크만 됩니다");$("mu").reportValidity();return}
+ const k=$("mk").value;put("memo",{id:nid(),n,k,note:$("mt").value.trim(),link,done:false,by:me,ts:Date.now()});$("mform").reset();$("mk").value=k};
+$("mu").oninput=()=>$("mu").setCustomValidity("");
+// reels
+const plat=u=>{let h="";try{h=new URL(u).hostname}catch(e){}return /instagram\.com$/.test(h)?["ig","인스타 릴스"]:/(youtube\.com|youtu\.be)$/.test(h)?["yt","유튜브 쇼츠"]:/tiktok\.com$/.test(h)?["tt","틱톡"]:["etc","링크"]};
+let rfil="전체",imgFor=null;
+function rReels(){const L=list("reels").filter(x=>okUrl(x.url)).sort((a,b)=>b.ts-a.ts);const P=["전체","인스타 릴스","유튜브 쇼츠","틱톡","링크"].filter((p,i)=>!i||L.some(x=>plat(x.url)[1]===p));
+ $("rf").innerHTML=L.length>1?P.map(p=>`<button class="${p===rfil?"on":""}" data-p="${p}">${p}</button>`).join(""):"";
+ const V=L.filter(x=>rfil==="전체"||plat(x.url)[1]===rfil);
+ $("rl").innerHTML=V.map(x=>{const[k,lab]=plat(x.url),img=x.img&&/^[\w-]+$/.test(x.img)?"/_blob/"+x.img:"",dt=new Date(x.ts||0);
+  return `<div class="rc"><a class="th p-${k}" href="${esc(x.url)}" target="_blank" rel="noopener">${img?`<img src="${esc(img)}" alt="">`:""}<span class="ph ${img?"img":""}"><i></i>${img?"":esc(lab)}</span></a><div class="rb"><div class="tt">${esc(x.title||lab)}</div><span class="who">${x.by?esc(who(x.by))+" · ":""}${dt.getMonth()+1}/${dt.getDate()}</span><div class="ops">${AS?`<button data-img="${esc(x.id)}">${img?"사진 변경":"썸네일 사진"}</button>`:""}<button data-del="${esc(x.id)}">삭제</button></div></div></div>`}).join("");
+ $("re").hidden=L.length>0}
+$("rf").onclick=e=>{const b=e.target.closest("button");if(b){rfil=b.dataset.p;rReels()}};
+$("rform").onsubmit=e=>{e.preventDefault();const url=$("ru").value.trim();if(!okUrl(url)){$("ru").setCustomValidity("https:// 로 시작하는 링크를 붙여 넣으세요");$("ru").reportValidity();return}
+ rfil="전체";put("reels",{id:nid(),url,title:$("rt").value.trim(),by:me,ts:Date.now()});$("rform").reset()};
+$("ru").oninput=()=>$("ru").setCustomValidity("");
+$("rl").onclick=e=>{const d=e.target.closest("[data-del]");if(d){if(sure(d))del("reels",d.dataset.del);return}const b=e.target.closest("[data-img]");if(b){imgFor=b.dataset.img;$("rimg").click()}};
+$("rimg").onchange=async()=>{const f=$("rimg").files[0];$("rimg").value="";const x=S.reels[imgFor];if(!f||!x||!AS)return;status("사진 올리는 중…");try{const a=await AS.upload(f);put("reels",{...x,img:a.id});status("사진을 붙였습니다")}catch(e){status("사진을 올리지 못했습니다")}};
+// info
+const FS=["f1","f2","f3"];FS.forEach(f=>{$(f).oninput=()=>{set[f]=$(f).value;saveSet()}});
+function rInfo(){FS.forEach(f=>{if(document.activeElement!==$(f))$(f).value=set[f]||""})}
+const DR={plans:rPlan,exp:rMoney,pack:rPack,memo:rMemo,reels:rReels};
+function draw(c){DR[c]();needNames()}
+function drawAll(){rPlan();rMoney();rPack();rMemo();rReels();rInfo()}
+drawAll();
+// shared db
+const tm=setTimeout(()=>{if(mode!=="shared")status("공유 저장소에 연결하지 못했습니다. 이 기기에만 저장됩니다.")},10000);
+(async()=>{try{const c=window.claude;if(!c?.use){clearTimeout(tm);status("이 기기에만 저장됩니다.");return}
+ const [d,u,a]=await Promise.all([c.use("db"),c.use("user"),c.use("assets").catch(()=>null)]);U=u;AS=a;
+ if(u){try{me=await u.id()||""}catch(e){}try{const w=await u.can("data.write");if(w===false){$("ro").hidden=false;document.querySelectorAll("form,#addBtn").forEach(f=>f.hidden=true)}}catch(e){}}
+ if(!d){clearTimeout(tm);status("로그인하면 친구와 함께 저장됩니다. 지금은 이 기기에만 저장됩니다.");return}
+ db=d;let got=0;const seen={};const done=()=>{if(++got>=COLS.length+1){clearTimeout(tm);mode="shared";status("친구와 함께 저장 중 · 바뀌면 바로 반영됩니다")}};
+ COLS.forEach(k=>db.collection(k).onSnapshot(q=>{const m={};q.docs.forEach(s=>{const v=s.data();if(v){const id=v.id||s.id;m[id]={...v,id}}});S[k]=m;cache();draw(k);if(!q.metadata?.fromCache&&!seen[k]){seen[k]=1;done()}},()=>status("불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.")));
+ db.doc("meta/settings").onSnapshot(s=>{if(s.exists){set=Object.assign({rate:825,f1:"",f2:"",f3:""},s.data());cache();rMoney();rInfo()}if(!s.metadata?.fromCache&&!seen.set){seen.set=1;done()}},()=>{});
+ drawAll();
+}catch(e){status("이 기기에만 저장됩니다.")}})();
 }
 </script>
 </body>
