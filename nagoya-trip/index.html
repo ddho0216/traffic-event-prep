@@ -97,6 +97,11 @@ section{display:none}section.on{display:block}
 .rb .ops .del{color:var(--red)}
 .big{font-size:18px;font-weight:700}
 .nick{font-size:11px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.nick.e{font-size:15px;background:none;padding:0 2px;margin-left:4px}
+.emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;padding:8px}
+.emo button{font-size:26px;min-height:46px;border-radius:10px;line-height:1}
+.emo button.on{background:color-mix(in srgb,var(--blue) 18%,transparent);box-shadow:inset 0 0 0 2px var(--blue)}
+.emo button.tk{opacity:.3}
 .nick.f{color:light-dark(#c2410c,#ff9f0a);background:color-mix(in srgb,#ff9500 15%,transparent)}
 .me{display:flex;align-items:center;gap:8px;margin:0 8px 0;font-size:13px;color:var(--lab2)}
 .sync{font-size:13px;color:var(--lab2);text-align:center;margin:28px 0 0}
@@ -149,12 +154,12 @@ section{display:none}section.on{display:block}
 <body>
 <aside class="side">
   <h2>나고야 여행</h2><p>2027년 1월 19일(화) – 21일(목)</p>
-  <p class="me" style="margin-top:6px">나: <a href="#info" id="meNick2">닉네임 정하기</a></p>
+  <p class="me" style="margin-top:6px">나: <a href="#info" id="meNick2">이모지 고르기</a></p>
   <div class="dcard"><b id="dday2">D-</b><span class="dots" id="dots"></span></div>
   <nav class="snav" id="snav"></nav>
 </aside>
 <div class="main">
-  <div class="top"><div class="topin"><span class="ttl"><b>나고야 여행</b> · <span id="dday">D-</span> · <a href="#info" id="meNick">닉네임 정하기</a></span><span class="pill" id="rateTop">¥100 = 825원</span></div></div>
+  <div class="top"><div class="topin"><span class="ttl"><b>나고야 여행</b> · <span id="dday">D-</span> · <a href="#info" id="meNick">이모지 고르기</a></span><span class="pill" id="rateTop">¥100 = 825원</span></div></div>
   <div class="wrap">
   <h1 id="h1">일정</h1>
   <p class="ft" id="ro" hidden style="margin:0 0 12px">보기 전용입니다. 함께 고치려면 만든 사람에게 편집 권한을 요청하세요.</p>
@@ -227,9 +232,9 @@ section{display:none}section.on{display:block}
   </section>
 
   <section id="s-info">
-    <div class="hd" style="margin-top:4px">내 닉네임</div>
-    <div class="grp"><div class="row"><label for="nk">닉네임</label><input id="nk" maxlength="12" placeholder="기록에 표시될 이름"></div></div>
-    <p class="ft">내가 남긴 기록에는 이 닉네임이 뜹니다. 친구도 자기 닉네임을 정하면 친구 기록에 친구 닉네임이 뜹니다.</p>
+    <div class="hd" style="margin-top:4px">내 이모지</div>
+    <div class="grp emo" id="ep"></div>
+    <p class="ft">내가 남긴 기록 옆에 이 이모지가 뜹니다. 흐린 이모지는 친구가 고른 것입니다.</p>
     <div class="hd">예약</div>
     <div class="grp">
       <div class="row"><label for="f1">가는 편</label><input id="f1" maxlength="80"></div>
@@ -263,9 +268,9 @@ section{display:none}section.on{display:block}
   <div class="cvi"><label class="cvin" for="cvy">¥<input id="cvy" type="number" inputmode="decimal" min="0" placeholder="1000" aria-label="엔화 금액"></label><div class="cvo" id="cvo"></div><button class="cvb" id="cvb" aria-expanded="false">환산표</button></div>
 </div>
 <div class="scrim" id="nscrim" hidden><form class="sheet" id="nf">
-  <div class="sh"><button type="button" id="nc">나중에</button><span>닉네임 정하기</span><button class="b" type="submit">완료</button></div>
-  <div class="grp"><div class="row"><label for="nk2">닉네임</label><input id="nk2" maxlength="12" required placeholder="예: 다흰"></div></div>
-  <p class="ft">내가 남긴 일정·지출·메모·릴스에 이 닉네임이 표시됩니다. 정보 탭에서 언제든 바꿀 수 있어요.</p>
+  <div class="sh"><button type="button" id="nc">나중에</button><span>내 이모지 고르기</span><span style="width:3em"></span></div>
+  <div class="grp emo" id="ep2"></div>
+  <p class="ft">내가 남긴 일정·지출·메모·릴스 옆에 이 이모지가 뜹니다. 정보 탭에서 언제든 바꿀 수 있어요.</p>
 </form></div>
 <div class="scrim" id="scrim" hidden><form class="sheet" id="pf">
   <div class="sh"><button type="button" id="pc">취소</button><span id="ptitle">일정</span><button class="b" type="submit">저장</button></div>
@@ -304,9 +309,10 @@ function del(c,id){delete S[c][id];cache();draw(c);if(db)db.collection(c).doc(id
 let stt;function saveSet(){cache();clearTimeout(stt);stt=setTimeout(()=>{if(db)db.doc("meta/settings").set(set).catch(fail)},500)}
 const list=c=>Object.values(S[c]);
 let P={};
+const EMO=["🐻","🐰","🐱","🐶","🦊","🐼","🐨","🐯","🐸","🐧","🐥","🦄","🐙","🐳","🦖","🌸","🌻","🍀","🍙","🍜","🍡","🍓","🍑","⭐","🌙","☃️","🔥","🎀","🎧","✈️","🐹","🐷","🍰","🎈","🌊"];
 const nickOf=id=>(P[id]?.n||"").trim();
 const who=id=>!id?"":nickOf(id)||names[id]||(id===me?"나":"친구");
-const chip=id=>id?`<span class="nick ${id===me?"":"f"}">${esc(who(id))}</span>`:"";
+const chip=id=>{if(!id)return"";const n=nickOf(id);return EMO.includes(n)?`<span class="nick e" title="${id===me?"나":"친구"}">${n}</span>`:`<span class="nick ${id===me?"":"f"}">${esc(who(id))}</span>`};
 function needNames(){if(!U)return;const ids=[...new Set(COLS.flatMap(c=>list(c).map(x=>x.by)))].filter(i=>i&&i!==me&&!(i in names));if(!ids.length)return;ids.forEach(i=>names[i]="");U.profiles(ids).then(ps=>{ids.forEach(i=>names[i]=ps?.[i]?.name||"");drawAll()}).catch(()=>{})}
 const sure=b=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="삭제 확인";return false};
 // dday
@@ -399,10 +405,11 @@ $("rimg").onchange=async()=>{const f=$("rimg").files[0];$("rimg").value="";const
 const FS=["f1","f2","f3"];FS.forEach(f=>{$(f).oninput=()=>{set[f]=$(f).value;saveSet()}});
 function rInfo(){FS.forEach(f=>{if(document.activeElement!==$(f))$(f).value=set[f]||""})}
 let canW=true;
-function rNick(){const n=nickOf(me);["meNick","meNick2"].forEach(i=>$(i).textContent=n||"닉네임 정하기");if(document.activeElement!==$("nk"))$("nk").value=n}
+function rNick(){const n=nickOf(me);["meNick","meNick2"].forEach(i=>$(i).textContent=n||"이모지 고르기");const tk=new Set(Object.values(P).filter(x=>x.id!==me).map(x=>x.n));const h=EMO.map(e=>`<button type="button" data-e="${e}" class="${e===n?"on":""} ${tk.has(e)?"tk":""}" aria-label="${e}" aria-pressed="${e===n}">${e}</button>`).join("");$("ep").innerHTML=h;$("ep2").innerHTML=h}
 function saveNick(n){n=String(n||"").trim().slice(0,12);if(!me||!n)return;P[me]={id:me,n};rNick();drawAll();if(db)db.collection("people").doc(me).set({id:me,n}).catch(fail)}
-let nkt;$("nk").oninput=()=>{clearTimeout(nkt);nkt=setTimeout(()=>saveNick($("nk").value),600)};
-$("nf").onsubmit=e=>{e.preventDefault();saveNick($("nk2").value);$("nscrim").hidden=true};
+$("ep").onclick=e=>{const b=e.target.closest("[data-e]");if(b&&canW)saveNick(b.dataset.e)};
+$("ep2").onclick=e=>{const b=e.target.closest("[data-e]");if(b){saveNick(b.dataset.e);$("nscrim").hidden=true}};
+$("nf").onsubmit=e=>e.preventDefault();
 $("nc").onclick=()=>{$("nscrim").hidden=true};
 const DR={plans:rPlan,exp:rMoney,pack:rPack,memo:rMemo,reels:rReels};
 function draw(c){DR[c]();navs();needNames()}
@@ -416,7 +423,7 @@ const tm=setTimeout(()=>{if(mode!=="shared")status("공유 저장소에 연결�
  if(!d){clearTimeout(tm);status("로그인하면 친구와 함께 저장됩니다. 지금은 이 기기에만 저장됩니다.");return}
  db=d;let got=0;const seen={};const done=()=>{if(++got>=COLS.length+1){clearTimeout(tm);mode="shared";status("친구와 함께 저장 중 · 바뀌면 바로 반영됩니다")}};
  COLS.forEach(k=>db.collection(k).onSnapshot(q=>{const m={};q.docs.forEach(s=>{const v=s.data();if(v){const id=v.id||s.id;m[id]={...v,id}}});S[k]=m;cache();draw(k);if(!q.metadata?.fromCache&&!seen[k]){seen[k]=1;done()}},()=>status("불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.")));
- let askedNick=false;db.collection("people").onSnapshot(q=>{const m={};q.docs.forEach(s=>{const v=s.data();if(v){const id=v.id||s.id;m[id]={...v,id}}});P=m;drawAll();if(!q.metadata?.fromCache&&!askedNick){askedNick=true;if(me&&canW&&!nickOf(me)){$("nk2").value=names[me]||"";$("nscrim").hidden=false;setTimeout(()=>$("nk2").focus(),50)}}},()=>{});
+ let askedNick=false;db.collection("people").onSnapshot(q=>{const m={};q.docs.forEach(s=>{const v=s.data();if(v){const id=v.id||s.id;m[id]={...v,id}}});P=m;drawAll();if(!q.metadata?.fromCache&&!askedNick){askedNick=true;if(me&&canW&&!nickOf(me)){$("nscrim").hidden=false}}},()=>{});
  db.doc("meta/settings").onSnapshot(s=>{if(s.exists){set=Object.assign({rate:825,f1:"",f2:"",f3:""},s.data());cache();rMoney();rInfo()}if(!s.metadata?.fromCache&&!seen.set){seen.set=1;done()}},()=>{});
  drawAll();
 }catch(e){status("이 기기에만 저장됩니다.")}})();
