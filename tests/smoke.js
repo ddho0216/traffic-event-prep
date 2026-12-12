@@ -76,7 +76,7 @@ const check = (name, ok, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   await page.setViewportSize({ width: 1600, height: 900 });
 
   // 탭 순서와 센터 선택: 센터 선택은 관제·서버실에서만 보이고, 두 화면이 같은 센터로 동기화된다
-  check('위 메뉴: 관제 / 서버실▾ / 장비 터미널 / 대응▾ / 이벤트 대비 기록 / 고객 지원▾ (하위 메뉴: 서버실·서버실 3D / 직접 대응·자동 대응 / 문자 전파·방문 신청·장비 반출입·월간 자료)', JSON.stringify(await page.locator('#tabs > button, #tabs > .tabgrp > .grpbtn').allTextContents()) === JSON.stringify(['관제', '서버실', '장비 터미널', '대응', '이벤트 대비 기록', '고객 지원']) && JSON.stringify(await page.locator('#tabs .tabgrp:nth-of-type(1) .submenu button').allTextContents()) === JSON.stringify(['서버실', '서버실 3D']) && JSON.stringify(await page.locator('#tabs .tabgrp .submenu button').allTextContents()) === JSON.stringify(['서버실', '서버실 3D', '직접 대응 시험판', '자동 대응 시험판', '문자 전파', '방문 신청', '장비 반출입', '월간 자료']));
+  check('위 메뉴: 관제 / 서버실▾ / 장비 터미널 / 로그 분석 / 대응▾ / 이벤트 대비 기록 / 고객 지원▾ (하위 메뉴: 서버실·서버실 3D / 직접 대응·자동 대응 / 문자 전파·방문 신청·장비 반출입·월간 자료)', JSON.stringify(await page.locator('#tabs > button, #tabs > .tabgrp > .grpbtn').allTextContents()) === JSON.stringify(['관제', '서버실', '장비 터미널', '로그 분석', '대응', '이벤트 대비 기록', '고객 지원']) && JSON.stringify(await page.locator('#tabs .tabgrp:nth-of-type(1) .submenu button').allTextContents()) === JSON.stringify(['서버실', '서버실 3D']) && JSON.stringify(await page.locator('#tabs .tabgrp .submenu button').allTextContents()) === JSON.stringify(['서버실', '서버실 3D', '직접 대응 시험판', '자동 대응 시험판', '문자 전파', '방문 신청', '장비 반출입', '월간 자료']));
   const sub0 = await page.locator('#tabs .tabgrp >> nth=2 >> .submenu').isVisible();
   await page.hover('#tabs .tabgrp >> nth=2 >> .grpbtn');
   const sub1 = await page.locator('#tabs .tabgrp >> nth=2 >> .submenu').isVisible();
@@ -628,7 +628,7 @@ const check = (name, ok, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   check('서버실-3D: "전원·냉방 설비" 버튼이 UPS·분전반·항온항습기(3개)를 보여 주고 UPS 설명이 오른쪽에 나옴', fc.fac === 'UPS-A' && fc.n === 3 && fc.tx > 4 && fc.panel.includes('무정전전원장치') && fc.panel.includes('가상'), JSON.stringify(fc));
   await page.click('#glFit'); await flyDone();
   const vr = await page.evaluate(() => document.querySelector('#appVer').textContent);
-  check('화면 위에 버전 표시(v2.16.3)가 있음', vr === 'v2.16.3', vr);
+  check('화면 위에 버전 표시(v2.17.0)가 있음', vr === 'v2.17.0', vr);
   await page.mouse.move(cv.x + 300, cv.y + 300); await page.mouse.down(); await page.mouse.move(cv.x + 420, cv.y + 300, { steps: 5 }); await page.mouse.up();
   const az = await page.evaluate(() => G.cs.az);
   check('서버실-3D: 드래그하면 시점이 회전하고 좌우 70도를 넘지 않음', Math.abs(az) > 5 && Math.abs(az) <= 70, az);
@@ -1189,6 +1189,37 @@ const check = (name, ok, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
   check('Huawei: display interface description·logbuffer·current-configuration (L2라 IP 없음)', /\*down: administratively down/.test(T.hdesc) && /RX_POWER_LOW/.test(T.hlog) && /interface XGigabitEthernet0\/1\/10/.test(T.hcfg) && !/\d+\.\d+\.\d+\.\d+/.test(T.hdesc));
   check('장비 종류에 안 맞는 명령은 거절됨 (Huawei에 Juniper 명령)', /Unrecognized command/.test(T.wrong));
   check('가상 데이터만 씀: 실제 IP처럼 보이는 값 없이 10.x 사설 대역만', ![T.desc, T.ping, T.bgp, T.route, T.cdesc].join('\n').match(/\b(?!10\.)\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/));
+
+  // 로그 분석 탭
+  await page.evaluate(() => showTab('logs'));
+  await page.waitForTimeout(200);
+  const LG = await page.evaluate(() => {
+    const L = LOGS_TAB.logs, rows = document.querySelectorAll('#tab-logs .lg-row').length;
+    const kinds = [...document.querySelectorAll('#lgFirst .lg-k')].map(b => b.textContent.replace(/\s+/g, ' ').trim());
+    const badTime = L.filter(l => /\d\d:(6\d|7\d|8\d|9\d):/.test(l.raw)).length;
+    const probOnly = [...document.querySelectorAll('#tab-logs .lg-row .tag')].every(t => /crit|warn/.test(t.className));
+    return { n: L.length, rows, kinds, badTime, probOnly, tabOn: document.getElementById('tab-logs').classList.contains('on') };
+  });
+  check('로그 분석 탭: 열리고, 처음엔 문제 로그(긴급·주의)만 보임', LG.tabOn && LG.rows > 0 && LG.rows < LG.n && LG.probOnly, JSON.stringify({ rows: LG.rows, n: LG.n }));
+  check('로그 분석: 먼저 볼 로그가 긴급(회선 끊김·BGP 끊김) 먼저 나옴', /회선 끊김/.test(LG.kinds[0] || '') && /긴급/.test(LG.kinds[1] || '') && LG.kinds.some(k => /로그인 실패/.test(k)), LG.kinds.join(' / '));
+  check('로그 시각에 60분 넘는 분(예: 20:73) 없음', LG.badTime === 0);
+  await page.click('#lgFirst .lg-k[data-k="bgp"]');
+  await page.waitForTimeout(150);
+  const LD = await page.evaluate(() => {
+    const d = document.getElementById('lgDetail');
+    return { h: d.querySelector('h3') && d.querySelector('h3').textContent, todo: d.querySelectorAll('.lg-todo li').length, cmds: [...d.querySelectorAll('.lg-cmds code')].map(c => c.textContent), near: d.querySelectorAll('.lg-nr').length, rows: [...document.querySelectorAll('#tab-logs .lg-row .tag')].map(t => t.textContent) };
+  });
+  check('로그 종류를 누르면 그 종류만 보이고, 첫 줄의 뜻·할 일·같이 볼 명령이 나옴', LD.h === 'BGP 끊김' && LD.rows.every(t => t === 'BGP 끊김') && LD.todo >= 3 && LD.cmds.some(c => /bgp (summary|neighbor)/i.test(c)) && !LD.cmds.some(c => /\{p\}|\{ip\}|\(상대 IP\)/.test(c)), JSON.stringify(LD));
+  check('BGP 끊김 옆에 같은 장비의 앞뒤 로그(원인인 회선 끊김)가 보임', LD.near >= 1);
+  await page.fill('#lgQ', 'LOGIN_FAILED'); await page.click('#lgAll'); await page.click('#lgSev button[data-v="all"]');
+  await page.waitForTimeout(150);
+  const LQ = await page.evaluate(() => [...document.querySelectorAll('#tab-logs .lg-row .lg-raw')].map(r => r.textContent));
+  check('검색: LOGIN_FAILED로 거르면 로그인 실패 줄만 남음', LQ.length >= 5 && LQ.every(t => /LOGIN_FAILED/.test(t)), LQ.length);
+  await page.click('#tab-logs .lg-row');
+  await page.click('#lgDetail [data-go="term"]');
+  await page.waitForTimeout(200);
+  const LT = await page.evaluate(() => ({ on: document.getElementById('tab-term').classList.contains('on'), inp: document.getElementById('termIn').value, dev: document.getElementById('devSel').value }));
+  check('"장비 터미널에서 확인"을 누르면 그 장비 터미널로 가고 첫 명령이 입력칸에 채워짐', LT.on && LT.inp.length > 0 && /IDC_/.test(LT.dev), JSON.stringify(LT));
 
   check('콘솔·페이지 오류 없음', errors.length === 0, JSON.stringify(errors));
   await browser.close();

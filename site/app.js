@@ -112,6 +112,7 @@ function showTab(name) {
   if (name === "room") renderServerRoom();
   if (name === "room3d" && typeof render3d === "function") render3d();
   if (name === "term" && typeof termSync === "function") termSync();
+  if (name === "logs" && window.LOGS_TAB) window.LOGS_TAB.render();
   try { history.replaceState(null, "", "#" + name); } catch (e) { /* 무시 */ }
 }
 const closeGroups = () => $$("#tabs .tabgrp.open").forEach(o => o.classList.toggle("open", false));
@@ -789,7 +790,7 @@ const hexOf = s => [...s].reduce((q, c) => (q * 131 + c.charCodeAt(0)) >>> 0, 7)
 const macOf = s => { const h = hexOf(s); return `00:0e:c6:${h.slice(0, 2)}:${h.slice(2, 4)}:${h.slice(4, 6)}`; };
 const asOf = id => id && DEV[id] ? 64512 + (+id.match(/(\d+)$/)[1]) + (id.split("_")[1].charCodeAt(0) % 7) * 10 : 64999;
 const shortPort = p => p.replace("XGigabitEthernet", "XGE").replace("TenGigE", "Te");
-const logTime = k => `Oct 22 20:${String(10 + k * 7).padStart(2, "0")}:${String((k * 17) % 60).padStart(2, "0")}`;
+const logTime = (k, id = "") => `Oct 22 20:${String(10 + k * 5).padStart(2, "0")}:${String((k * 17 + [...id].reduce((a, c) => a + c.charCodeAt(0), 0)) % 60).padStart(2, "0")}`;   // 분은 20:10~20:55 안에서만 (예전엔 k=9에서 73분이 나왔다), 초는 장비마다 조금씩 다르게
 function pingBody(f, n) {
   const down = f[5] === "down", lost = down ? n : portBad(f) ? Math.round(n * 0.06) : 0, gap = lost && !down ? Math.max(2, Math.floor(n / lost)) : 1;
   let s = "", miss = 0; for (let k = 0; k < n; k++) { const bad = down || (lost && k % gap === 3 && miss < lost); if (bad) miss++; s += bad ? "." : "!"; }
@@ -812,12 +813,12 @@ function iosPing(d, ip, n) {
 function logLines(d, style) {   // 이상이 있는 포트의 로그만 만든다 (가상)
   const out = []; let k = 0;
   d.ifs.filter(f => !f[11]).forEach(f => {
-    if (f[6] === "down") out.push({ j: `${logTime(k)} ${d.id} mib2d[1234]: SNMP_TRAP_LINK_DOWN: ifIndex ${500 + k}, ifAdminStatus down(2), ifOperStatus down(2), ifName ${f[0]}`, c: `${logTime(k)}: %LINK-5-CHANGED: Interface ${f[0]}, changed state to administratively down`, h: `Oct 22 2026 ${logTime(k).slice(7)} ${d.id} %%01IFNET/4/LINK_STATE(l)[${k}]:The interface ${f[0]} was shut down by the administrator.` }), k++;
-    else if (f[5] === "down") out.push({ j: `${logTime(k)} ${d.id} mib2d[1234]: SNMP_TRAP_LINK_DOWN: ifIndex ${500 + k}, ifAdminStatus up(1), ifOperStatus down(2), ifName ${f[0]}`, c: `${logTime(k)}: %LINK-3-UPDOWN: Interface ${f[0]}, changed state to down`, h: `Oct 22 2026 ${logTime(k).slice(7)} ${d.id} %%01IFNET/4/LINK_STATE(l)[${k}]:The line protocol on the interface ${f[0]} has entered the DOWN state.` }), k++;
-    else if (f[3] < -9) out.push({ j: `${logTime(k)} ${d.id} fpc0: ${f[0]}: Optical receive power low alarm`, c: `${logTime(k)}: %OPTICS-4-RX_LOW: ${f[0]} receive power low warning (${f[3].toFixed(1)} dBm)`, h: `Oct 22 2026 ${logTime(k).slice(7)} ${d.id} %%01OPTMOD/4/RX_POWER_LOW(l)[${k}]:${f[0]} RX power is too low.` }), k++;
-    if (f[2] > 50) out.push({ j: `${logTime(k)} ${d.id} fpc0: ${f[0]}: input errors increasing (CRC ${f[2]})`, c: `${logTime(k)}: %PM-4-ERR: ${f[0]} CRC errors increasing (${f[2]})`, h: `Oct 22 2026 ${logTime(k).slice(7)} ${d.id} %%01IFPDT/4/CRC_ERR(l)[${k}]:${f[0]} CRC errors ${f[2]}.` }), k++;
+    if (f[6] === "down") out.push({ j: `${logTime(k, d.id)} ${d.id} mib2d[1234]: SNMP_TRAP_LINK_DOWN: ifIndex ${500 + k}, ifAdminStatus down(2), ifOperStatus down(2), ifName ${f[0]}`, c: `${logTime(k, d.id)}: %LINK-5-CHANGED: Interface ${f[0]}, changed state to administratively down`, h: `Oct 22 2026 ${logTime(k, d.id).slice(7)} ${d.id} %%01IFNET/4/LINK_STATE(l)[${k}]:The interface ${f[0]} was shut down by the administrator.` }), k++;
+    else if (f[5] === "down") out.push({ j: `${logTime(k, d.id)} ${d.id} mib2d[1234]: SNMP_TRAP_LINK_DOWN: ifIndex ${500 + k}, ifAdminStatus up(1), ifOperStatus down(2), ifName ${f[0]}`, c: `${logTime(k, d.id)}: %LINK-3-UPDOWN: Interface ${f[0]}, changed state to down`, h: `Oct 22 2026 ${logTime(k, d.id).slice(7)} ${d.id} %%01IFNET/4/LINK_STATE(l)[${k}]:The line protocol on the interface ${f[0]} has entered the DOWN state.` }), k++;
+    else if (f[3] < -9) out.push({ j: `${logTime(k, d.id)} ${d.id} fpc0: ${f[0]}: Optical receive power low alarm`, c: `${logTime(k, d.id)}: %OPTICS-4-RX_LOW: ${f[0]} receive power low warning (${f[3].toFixed(1)} dBm)`, h: `Oct 22 2026 ${logTime(k, d.id).slice(7)} ${d.id} %%01OPTMOD/4/RX_POWER_LOW(l)[${k}]:${f[0]} RX power is too low.` }), k++;
+    if (f[2] > 50) out.push({ j: `${logTime(k, d.id)} ${d.id} fpc0: ${f[0]}: input errors increasing (CRC ${f[2]})`, c: `${logTime(k, d.id)}: %PM-4-ERR: ${f[0]} CRC errors increasing (${f[2]})`, h: `Oct 22 2026 ${logTime(k, d.id).slice(7)} ${d.id} %%01IFPDT/4/CRC_ERR(l)[${k}]:${f[0]} CRC errors ${f[2]}.` }), k++;
   });
-  const quiet = style === "j" ? `${logTime(9)} ${d.id} mgd[2201]: UI_CMDLINE_READ_LINE: User 'admin', command 'show log messages'` : style === "c" ? `${logTime(9)}: %SYS-5-CONFIG_I: Configured from console by admin` : `Oct 22 2026 20:59:01 ${d.id} %%01SHELL/5/CMDRECORD(s)[9]:Recorded command information.`;
+  const quiet = style === "j" ? `${logTime(9, d.id)} ${d.id} mgd[2201]: UI_CMDLINE_READ_LINE: User 'admin', command 'show log messages'` : style === "c" ? `${logTime(9, d.id)}: %SYS-5-CONFIG_I: Configured from console by admin` : `Oct 22 2026 20:59:01 ${d.id} %%01SHELL/5/CMDRECORD(s)[9]:Recorded command information.`;
   return out.map(x => x[style]).concat([quiet]).join("\n");
 }
 function bgpRows(d) { return d.ifs.filter(f => f[8] && DEV[f[1]]).map(f => ({ ip: f[8], as: asOf(f[1]), down: f[5] === "down" })); }
@@ -1687,7 +1688,7 @@ if (qs.get("popup") === "term") {
   document.title = `${qs.get("dev")} 터미널 (가상)`;
   $("#termIn").focus();
 } else {
-  showTab(["monitor", "monthly", "event", "room", "room3d", "visit", "term", "sms", "gear", "live"].includes(h0) ? h0 : "monitor");
+  showTab(["monitor", "monthly", "event", "room", "room3d", "visit", "term", "logs", "sms", "gear", "live", "soar"].includes(h0) ? h0 : "monitor");
 }
 
 /* ---------- 다크 모드 켜고 끄기 (기본은 켬, 고른 값은 이 브라우저에만 저장) ---------- */
