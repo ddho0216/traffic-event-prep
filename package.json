@@ -1,0 +1,10 @@
+{
+  "name": "traffic-event-prep",
+  "private": true,
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "terser": "5.36.0"
+  }
+}
