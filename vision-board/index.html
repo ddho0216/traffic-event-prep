@@ -70,7 +70,20 @@ main.drop::after{content:"";position:absolute;inset:8px;border:3px dashed #fff;p
  #tray button{flex:none;width:auto;height:100%;margin:0}#tray img{height:100%;width:auto}
  #bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}#bar>*{flex:none}
 }
+#mark{display:none}
+.shoot header,.shoot aside,.shoot #over,.shoot #bar,.shoot #toast{display:none!important}
+.shoot main{position:fixed;inset:0;z-index:20}
+.shoot #stage{box-shadow:none}
+.shoot #mark{display:block;position:fixed;inset:0 0 auto;height:16px;z-index:30}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html,body{height:auto}body{display:block;overflow:visible}
+ header,aside,#over,#bar,#toast{display:none!important}
+ main{overflow:visible;background:none}
+ #stage{position:relative!important;left:0!important;top:0!important;transform:none!important;box-shadow:none}
+}
 </style>
+<style id="page"></style>
 </head>
 <body>
 <header>
@@ -93,6 +106,7 @@ main.drop::after{content:"";position:absolute;inset:8px;border:3px dashed #fff;p
   <span class="sp"></span>
   <button id="backup" title="다른 기기로 옮길 때 쓰는 파일">백업</button>
   <button id="restore">백업 열기</button>
+  <button id="pdf">PDF로 저장</button>
   <button id="save" class="main">이미지로 저장</button>
 </header>
 <aside>
@@ -112,6 +126,7 @@ main.drop::after{content:"";position:absolute;inset:8px;border:3px dashed #fff;p
   <div id="bar" hidden></div>
 </main>
 <input id="bfile" type="file" accept=".json,application/json" hidden>
+<div id="mark"></div>
 <div id="toast" role="status" hidden></div>
 <script>
 {
@@ -493,7 +508,7 @@ function parse(raw) {
 async function fetchPins(api) {
   const r = await jsonp(api), d = r?.data, pins = Array.isArray(d) ? d : d?.pins;
   if (!Array.isArray(pins)) throw new Error('empty');
-  return pins.map(p => { const im = p?.images && (p.images['564x'] || p.images['237x'] || Object.values(p.images)[0]); return im?.url && { key: 'pin' + p.id, thumb: im.url, full: big(im.url), w: im.width, h: im.height, alt: String(p.description || '핀').slice(0, 80) }; }).filter(Boolean);
+  return pins.map(p => { const im = p?.images && (p.images['564x'] || p.images['237x'] || Object.values(p.images)[0]); return im?.url && { key: 'pin' + p.id, thumb: im.url, full: big(im.url), w: im.width, h: im.height, alt: (new DOMParser().parseFromString(String(p.description || ''), 'text/html').body.textContent.trim() || '핀').slice(0, 80) }; }).filter(Boolean);
 }
 $('imp').onsubmit = async e => {
   e.preventDefault(); const raw = $('url').value.trim(); if (!raw) return msg('핀터레스트 보드 주소를 붙여넣어 주세요.', true);
@@ -541,18 +556,18 @@ $('file').onchange = async e => { const fs = [...e.target.files]; e.target.value
 work.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; work.classList.add('drop'); });
 work.addEventListener('dragleave', e => { if (!work.contains(e.relatedTarget)) work.classList.remove('drop'); });
 function imgsIn(html) { return [...new DOMParser().parseFromString(html, 'text/html').images].map(i => i.getAttribute('src') || '').filter(s => /^https?:/.test(s)).map(big); }
-async function take(dt, at) {
+async function take(dt, at, pasted) {
   const key = dt.getData('text/x-tray'), html = dt.getData('text/html'), text = (dt.getData('text/uri-list') || dt.getData('text/plain')).split('\n')[0].trim(), files = [...dt.files].filter(f => f.type.startsWith('image/'));
   if (key) { const t = B.tray.find(t => t.key === key); return t && useTray([t], at); }
   const urls = html ? imgsIn(html) : [];
   // 웹에서 끌어 온 사진은 큰 원본 주소를 먼저 쓰고, 안 되면 함께 온 파일을 쓴다
-  if (urls.some(u => u.includes('i.pinimg.com')) || (urls.length && !files.length)) { try { const a = await fromUrl(urls[0]); const i = addImage(a, at); sel = [i.id]; crop = null; return commit(); } catch {} }
+  if ((!pasted && urls.some(u => u.includes('i.pinimg.com'))) || (urls.length && !files.length)) { try { const a = await fromUrl(urls[0]); const i = addImage(a, at); sel = [i.id]; crop = null; return commit(); } catch {} }
   if (files.length) return addAll(files, at);
   if (/^https?:/.test(text)) { $('url').value = text; $('imp').requestSubmit(); }
 }
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); work.classList.remove('drop'); if (work.contains(e.target)) take(e.dataTransfer, toBoard(e)); });
-addEventListener('paste', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; e.preventDefault(); take(e.clipboardData); });
+addEventListener('paste', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; e.preventDefault(); take(e.clipboardData, undefined, true); });
 
 /* ---------- 이미지로 저장 ---------- */
 const down = (blob, name) => { const u = URL.createObjectURL(blob), a = el('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
@@ -583,7 +598,43 @@ async function render(k = 2) {
   }
   return { cv, lost };
 }
+/* 핀터레스트는 다른 사이트가 사진 원본을 읽지 못하게 막는다(화면에 보여 주는 것만 된다).
+   그래서 그런 사진이 있으면 이 탭 화면을 조각조각 찍어 이어 붙인다. */
+async function capture(k = 2) {
+  const st = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser', frameRate: 30 }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' });
+  const v = el('video', { srcObject: st, muted: true }), rest = ms => new Promise(r => setTimeout(r, ms)), probe = el('canvas', { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  try {
+    if (st.getVideoTracks()[0].getSettings().displaySurface !== 'browser') throw new Error('tab');
+    document.body.classList.add('shoot'); await v.play(); await rest(600);   // 공유 안내 띠가 떠서 창 높이가 바뀌는 시간
+    const top = 16, vw = innerWidth, vh = innerHeight, q = v.videoWidth / vw, tw = Math.floor(vw * q), th = Math.floor((vh - top) * q) - 2, W = B.W * k, H = B.H * k;
+    const cv = el('canvas', { width: W, height: H }), c = cv.getContext('2d'); let n = 0;
+    stage.style.transform = `scale(${k / q})`;
+    for (let y = 0; y < H; y += th) for (let x = 0; x < W; x += tw) {
+      stage.style.left = -x / q + 'px'; stage.style.top = top + 1 / q - y / q + 'px';
+      const red = n++ % 2 === 0; $('mark').style.background = red ? '#f00' : '#00f';   // 띠 색이 바뀐 화면이 도착했는지 보고 찍는다
+      for (let t = 0; ; t++) {
+        await rest(40); probe.drawImage(v, v.videoWidth / 2, 7 * q, 1, 1, 0, 0, 1, 1);
+        const [R, G, U] = probe.getImageData(0, 0, 1, 1).data;
+        if (G < 90 && (red ? R > 170 && U < 90 : U > 170 && R < 90)) break;
+        if (t > 75) throw new Error('tab');
+      }
+      if (innerWidth !== vw || innerHeight !== vh) throw new Error('resize');
+      const w = Math.min(tw, W - x), h = Math.min(th, H - y);
+      c.drawImage(v, 0, top * q + 1, w, h, x, y, w, h);
+    }
+    return cv;
+  } finally { st.getTracks().forEach(t => t.stop()); document.body.classList.remove('shoot'); layout(); }
+}
+$('pdf').onclick = () => { sel = []; crop = null; draw(); $('page').textContent = `@page{size:${B.W}px ${B.H}px;margin:0}@media print{html,body,main{width:${B.W}px;height:${B.H}px;overflow:hidden}}`; print(); };
 $('save').onclick = async () => {
+  if (B.items.some(i => i.type === 'img' && !assets.get(i.asset)?.blob)) {
+    if (!navigator.mediaDevices?.getDisplayMedia) return toast('이 기기에서는 핀터레스트 사진을 이미지로 저장할 수 없습니다. PDF로 저장하거나 PC 크롬에서 열어 주세요.');
+    sel = []; crop = null; draw(); $('save').disabled = true;
+    toast("'이 탭'을 공유하면 보드를 이미지로 저장합니다. 몇 초 동안 화면이 움직입니다.");
+    try { const cv = await capture(); down(await new Promise(r => cv.toBlob(r, 'image/png')), fileName('.png')); toast('PNG 이미지로 저장했습니다.'); }
+    catch (e) { toast(e.name === 'NotAllowedError' ? '화면 공유를 취소해서 저장하지 않았습니다. PDF로 저장은 공유 없이 됩니다.' : e.message === 'tab' ? "공유 창에서 이 비전보드 탭을 골라 주세요." : '저장하는 중에 창 크기가 바뀌었거나 문제가 생겼습니다. 다시 눌러 주세요.'); }
+    $('save').disabled = false; return;
+  }
   $('save').disabled = true;
   try {
     const { cv, lost } = await render(), blob = await new Promise(r => cv.toBlob(r, 'image/png'));
